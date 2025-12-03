@@ -11,7 +11,7 @@ class FakeProfileRepository implements ProfileRepository {
     await Future.delayed(const Duration(milliseconds: 300));
     return const User(
       id: 'u1',
-      name: 'Wahyu Hidayatullah',
+      name: 'Wahyu Boti',
       email: 'wahyu29@gmail.com',
     );
   }

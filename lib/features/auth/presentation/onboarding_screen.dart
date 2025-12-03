@@ -27,7 +27,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       title: 'Langsung dianter\nsampai rumah!',
       description:
           'Pesananmu yang sudah siap akan segera diantar oleh kurir kami.',
-      imagePath: 'assets/images/onboarding2.png',
+      imagePath: 'assets/images/slide.png',
     ),
   ];
 

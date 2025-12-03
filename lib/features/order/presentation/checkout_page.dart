@@ -16,6 +16,7 @@ class CheckoutPage extends ConsumerStatefulWidget {
 
 class _CheckoutPageState extends ConsumerState<CheckoutPage> {
   int _selectedMethod = 3;
+  String _selectedAddress = 'Jl. Larangan Badung Palengan';
 
   String _assetForMenuId(String id) {
     if (id == '1') return 'assets/images/p1.png';
@@ -43,10 +44,7 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
             return const Center(child: Text('Keranjang kosong'));
           }
 
-          final subtotal = items.fold<double>(
-            0.0,
-            (prev, e) => prev + e.totalPrice,
-          );
+          final subtotal = items.fold<double>(0.0, (prev, e) => prev + e.totalPrice);
           const shipping = 9000.0;
           final total = subtotal + shipping;
 
@@ -79,45 +77,60 @@ class _CheckoutPageState extends ConsumerState<CheckoutPage> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.l),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.m,
-                    vertical: AppSpacing.m,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFE3E3E3)),
-                  ),
-                  child: Row(
-                    children: const [
-                      Icon(Icons.location_on_outlined),
-                      SizedBox(width: AppSpacing.m),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Alamat',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.textGrey,
-                              ),
-                            ),
-                            SizedBox(height: 2),
-                            Text(
-                              'Jl. Larangan Badung Palengan',
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.primaryRed,
-                              ),
-                            ),
-                          ],
-                        ),
+                InkWell(
+                  onTap: () async {
+                    final result = await Navigator.push<String>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const AddressSelectionPage(),
                       ),
-                      Icon(Icons.arrow_forward_ios, size: 16),
-                    ],
+                    );
+                    if (result != null && result.isNotEmpty) {
+                      setState(() {
+                        _selectedAddress = result;
+                      });
+                    }
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.m,
+                      vertical: AppSpacing.m,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: const Color(0xFFE3E3E3)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.location_on_outlined),
+                        const SizedBox(width: AppSpacing.m),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Alamat',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textGrey,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                _selectedAddress,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.primaryRed,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Icon(Icons.arrow_forward_ios, size: 16),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: AppSpacing.l),
@@ -374,29 +387,200 @@ class _PaymentMethodTile extends StatelessWidget {
   }
 }
 
-class _PriceRow extends StatelessWidget {
-  final String label;
-  final double value;
-  final bool isBold;
+class AddressSelectionPage extends StatefulWidget {
+  const AddressSelectionPage({super.key});
 
-  const _PriceRow({
-    required this.label,
-    required this.value,
-    this.isBold = false,
-  });
+  @override
+  State<AddressSelectionPage> createState() => _AddressSelectionPageState();
+}
+
+class _AddressSelectionPageState extends State<AddressSelectionPage> {
+  final List<_AddressItem> _addresses = const [
+    _AddressItem(
+      name: 'Wahyu Hidayatullah',
+      address: 'Jl. Larangan Badung Palengaan',
+    ),
+    _AddressItem(
+      name: 'Seindi Pujistutik Dwiyanti',
+      address: 'Jl. Jalmak Gg.1 Pamekasan',
+    ),
+    _AddressItem(
+      name: 'Syahdayana Arifin',
+      address: 'Jl. Bazar Gg.5 Pamekasan',
+    ),
+  ];
+
+  int _selectedIndex = 0;
 
   @override
   Widget build(BuildContext context) {
-    final style = TextStyle(
-      fontSize: 14,
-      fontWeight: isBold ? FontWeight.w700 : FontWeight.w500,
-    );
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label, style: style),
-        Text('Rp ${value.toStringAsFixed(0)}', style: style),
-      ],
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new, size: 18),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text('Edit Lokasi'),
+        centerTitle: true,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(AppSpacing.l),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              height: 220,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Image.asset(
+                'assets/images/map.jpg',
+                fit: BoxFit.cover,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.l),
+            InkWell(
+              borderRadius: BorderRadius.circular(12),
+              onTap: () {},
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.m,
+                  vertical: AppSpacing.m,
+                ),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFE3E3E3)),
+                ),
+                child: Row(
+                  children: const [
+                    Icon(Icons.person_pin_circle_outlined),
+                    SizedBox(width: AppSpacing.m),
+                    Expanded(
+                      child: Text(
+                        'Tambahkan Alamat',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    Icon(Icons.arrow_forward_ios, size: 16),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.l),
+            Expanded(
+              child: ListView.separated(
+                itemCount: _addresses.length,
+                separatorBuilder: (_, __) =>
+                    const SizedBox(height: AppSpacing.s),
+                itemBuilder: (context, index) {
+                  final item = _addresses[index];
+                  final bool isSelected = index == _selectedIndex;
+
+                  return InkWell(
+                    onTap: () {
+                      setState(() {
+                        _selectedIndex = index;
+                      });
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.m,
+                        vertical: AppSpacing.s,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment:
+                                  CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.name,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  item.address,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    color: AppColors.primaryRed,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.m),
+                          Container(
+                            width: 18,
+                            height: 18,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: isSelected
+                                    ? AppColors.primaryRed
+                                    : const Color(0xFFBDBDBD),
+                                width: 2,
+                              ),
+                              color: isSelected
+                                  ? AppColors.primaryRed
+                                  : Colors.transparent,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: AppSpacing.m),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryRed,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                onPressed: () {
+                  final selected = _addresses[_selectedIndex];
+                  Navigator.pop(context, selected.address);
+                },
+                child: const Text(
+                  'Konfirmasi',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
+}
+
+class _AddressItem {
+  final String name;
+  final String address;
+
+  const _AddressItem({
+    required this.name,
+    required this.address,
+  });
 }
